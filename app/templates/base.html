@@ -14,7 +14,7 @@ a{color:var(--link)}a:hover{color:#0000AA}
 header .banner{display:flex;align-items:stretch;justify-content:space-between;border-bottom:4px solid var(--red);background:#fff}
 header .banner a.title{display:block;padding:10px 0}
 header .banner img.title{display:block;height:auto;width:100%;max-width:560px}
-header .banner img.lotus{display:block;height:113px;width:auto}
+header .banner img.lotus{display:block;height:105px;width:auto}
 .lab{font-size:12px;color:var(--mut);margin:-4px 0 0;padding:0 0 8px}
 nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;border-bottom:5px solid var(--navy)}
 nav.tabs a{background:var(--orange);color:#444;text-decoration:none;padding:4px 12px;border-radius:7px 7px 0 0;font-size:13px;font-weight:bold}
@@ -35,6 +35,7 @@ form.q select{font-size:14px;padding:6px}
 .stat span{font-size:13px;color:var(--mut)}
 table.list{width:100%;border-collapse:collapse;font-size:14px}
 table.list th{background:var(--navy2);color:#fff;text-align:left;padding:6px 8px;font-weight:bold}
+table.list td:nth-child(n+3){white-space:nowrap}
 table.list td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 table.list tr:nth-child(even) td{background:#fafaf5}
 .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap;margin-right:4px}
@@ -67,8 +68,8 @@ footer{border-top:5px solid var(--navy);padding:14px 0 30px;font-size:13px;color
 </style></head><body>
 <div class="notice">A rebuild of USAID's Environmental Compliance Database from <a href="https://web.archive.org/web/2025/https://ecd.usaid.gov/">Wayback Machine captures</a>, by Wayback Machine Labs at the Internet Archive. Not a USAID website.</div>
 <header><div class="wrap">
-<div class="banner"><a class="title" href="{{ url_for('home') }}"><img class="title" src="{{ url_for('static', filename='orig/ecd_title.png') }}" alt="Environmental Compliance Database" width="656" height="113"></a>
-<img class="lotus" src="{{ url_for('static', filename='orig/lotus.png') }}" alt="" width="188" height="113"></div>
+<div class="banner"><a class="title" href="{{ url_for('home') }}"><img class="title" src="{{ url_for('static', filename='orig/ecd_title.png') }}" alt="Environmental Compliance Database" width="460" height="105"></a>
+<img class="lotus" src="{{ url_for('static', filename='orig/lotus.png') }}" alt="" width="188" height="105"></div>
 {% set here = request.endpoint %}
 <nav class="tabs">
 <a href="{{ url_for('home') }}" class="{{ 'on' if here in ('home','bureau','year') }}">Browse by bureau</a>
