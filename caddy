@@ -1,0 +1,6 @@
+redir /ecd /ecd/
+handle_path /ecd/* {
+	reverse_proxy 127.0.0.1:8398 {
+		header_up X-Forwarded-Prefix /ecd
+	}
+}

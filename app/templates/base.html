@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Environmental Compliance Database, Rebuilt{% endblock %}</title>
+<meta name="description" content="USAID's Environmental Compliance Database (ECD), rebuilt from Wayback Machine captures by Wayback Machine Labs at the Internet Archive.">
+<link rel="icon" href="{{ url_for('static', filename='orig/favicon.png') }}">
+<style>
+:root{--navy:#012a6c;--navy2:#036;--orange:#FFA220;--red:#c8102e;--link:#000077;--ink:#222;--mut:#666;--rule:#ddd;--bg:#fff;--soft:#f3f3ea}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--link)}a:hover{color:#0000AA}
+.notice{background:#1b1b1b;color:#eee;font-size:13px;padding:7px 16px;text-align:center}
+.notice a{color:#fff}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .banner{display:flex;align-items:stretch;justify-content:space-between;border-bottom:4px solid var(--red);background:#fff}
+header .banner a.title{display:block;padding:10px 0}
+header .banner img.title{display:block;height:auto;width:100%;max-width:560px}
+header .banner img.lotus{display:block;height:113px;width:auto}
+.lab{font-size:12px;color:var(--mut);margin:-4px 0 0;padding:0 0 8px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;border-bottom:5px solid var(--navy)}
+nav.tabs a{background:var(--orange);color:#444;text-decoration:none;padding:4px 12px;border-radius:7px 7px 0 0;font-size:13px;font-weight:bold}
+nav.tabs a:hover,nav.tabs a.on{background:var(--navy2);color:#fff}
+main{padding:18px 0 40px}
+h1{font-size:24px;color:var(--navy);margin:6px 0 10px}
+h2{font-size:18px;color:var(--navy);margin:26px 0 8px;border-bottom:1px solid var(--rule);padding-bottom:4px}
+.lead{font-size:16px;max-width:760px}
+form.q{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+form.q input[type=search]{flex:1 1 320px;font-size:16px;padding:8px 10px;border:1px solid #999;border-radius:3px}
+form.q select{font-size:14px;padding:6px}
+.btn{background:var(--navy);color:#fff;border:0;padding:8px 16px;border-radius:3px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:var(--orange);color:#333}
+.toggle{width:100%;display:flex;flex-wrap:wrap;gap:16px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--soft);border-left:4px solid var(--navy);padding:10px 12px}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat span{font-size:13px;color:var(--mut)}
+table.list{width:100%;border-collapse:collapse;font-size:14px}
+table.list th{background:var(--navy2);color:#fff;text-align:left;padding:6px 8px;font-weight:bold}
+table.list td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.list tr:nth-child(even) td{background:#fafaf5}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap;margin-right:4px}
+.tag.ok{background:#e3f1e3;color:#1d5e20}.tag.no{background:#eee;color:#666}.tag.ocr{background:#fff1d6;color:#7a4b00}
+.res{list-style:none;padding:0;margin:0}
+.res li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.res .th img{width:56px;border:1px solid #ccc}
+.res .t{font-weight:bold}
+.meta{font-size:13px;color:var(--mut)}
+.snip{font-size:13px;margin-top:4px;color:#333}
+mark{background:#ffe48a}
+.pager{display:flex;gap:16px;align-items:center;margin:16px 0;font-size:14px}
+.cols{columns:2 280px;column-gap:28px}
+.cols li{break-inside:avoid}
+.years{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.years a{font-size:13px;padding:2px 7px;border:1px solid #ccc;border-radius:3px;text-decoration:none}
+.years a.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.years a small{color:var(--mut)}.years a.on small{color:#cde}
+dl.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:14px}
+dl.kv dt{color:var(--mut)}dl.kv dd{margin:0}
+.doc{display:flex;gap:20px;flex-wrap:wrap}
+.doc .pv img{width:200px;border:1px solid #bbb}
+.prose{max-width:780px}
+.prose li{margin-bottom:6px}
+figure.orig{margin:14px 0}figure.orig img{max-width:100%;border:1px solid #ccc}
+figure.orig figcaption{font-size:12px;color:var(--mut)}
+footer{border-top:5px solid var(--navy);padding:14px 0 30px;font-size:13px;color:var(--mut)}
+@media (max-width:640px){header .banner img.lotus{display:none}dl.kv{grid-template-columns:1fr}dl.kv dt{margin-top:6px}
+ table.list .hide-s{display:none}}
+</style></head><body>
+<div class="notice">A rebuild of USAID's Environmental Compliance Database from <a href="https://web.archive.org/web/2025/https://ecd.usaid.gov/">Wayback Machine captures</a>, by Wayback Machine Labs at the Internet Archive. Not a USAID website.</div>
+<header><div class="wrap">
+<div class="banner"><a class="title" href="{{ url_for('home') }}"><img class="title" src="{{ url_for('static', filename='orig/ecd_title.png') }}" alt="Environmental Compliance Database" width="656" height="113"></a>
+<img class="lotus" src="{{ url_for('static', filename='orig/lotus.png') }}" alt="" width="188" height="113"></div>
+{% set here = request.endpoint %}
+<nav class="tabs">
+<a href="{{ url_for('home') }}" class="{{ 'on' if here in ('home','bureau','year') }}">Browse by bureau</a>
+<a href="{{ url_for('search') }}" class="{{ 'on' if here=='search' }}">Search</a>
+<a href="{{ url_for('collection', kind='faa') }}" class="{{ 'on' if here=='collection' and request.view_args.kind=='faa' }}">FAA</a>
+<a href="{{ url_for('collection', kind='frameworks') }}" class="{{ 'on' if here=='collection' and request.view_args.kind=='frameworks' }}">Frameworks</a>
+<a href="{{ url_for('collection', kind='mdb') }}" class="{{ 'on' if here=='collection' and request.view_args.kind in ('mdb','titlexiii') }}">Multilateral Development Bank Team</a>
+<a href="{{ url_for('about') }}" class="{{ 'on' if here=='about' }}">About this rebuild</a>
+</nav>
+</div></header>
+<main><div class="wrap">{% block main %}{% endblock %}</div></main>
+<footer><div class="wrap">Rebuilt by Wayback Machine Labs at the Internet Archive from captures of ecd.usaid.gov saved by the Wayback Machine. Every document opens from its Wayback Machine copy. <a href="{{ url_for('about') }}">About this rebuild</a>.</div></footer>
+</body></html>

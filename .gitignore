@@ -1,0 +1,7 @@
+.venv/
+venv/
+*.db
+data/
+logs/
+src/
+__pycache__/

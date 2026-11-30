@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ KINDS[kind][0] }} · ECD Rebuilt{% endblock %}
+{% block main %}
+<h1>{{ KINDS[kind][0] }}</h1>
+<p class="lead">{{ KINDS[kind][1] }}</p>
+{% if kind == 'mdb' %}<p>Also: <a href="{{ url_for('collection', kind='titlexiii') }}">the MDB Team's field review reports</a>.</p>{% elif kind == 'titlexiii' %}<p>Also: <a href="{{ url_for('collection', kind='mdb') }}">the MDB Team's summary reports to Congress</a>.</p>{% endif %}
+<p class="meta">{{ rows|length|n }} files saved by the Wayback Machine.{% if ORIG.get(kind) %} The original page: <a href="{{ ORIG[kind][1] }}" target="_blank" rel="noopener">{{ ORIG[kind][0] }}</a>.{% endif %}{% if kind == 'titlexiii' %} The original listing named each project; its saved copies do not include those names, so the reports are listed by number.{% endif %}</p>
+<table class="list"><tr><th>Document</th>{% if kind in ('faa','frameworks') %}<th>Country or region</th>{% endif %}{% if kind in ('faa','mdb') %}<th>Year</th>{% endif %}<th>Pages</th><th>Saved</th></tr>
+{% for r in rows %}{% set t = ti.get(r.fid) %}<tr><td><a href="{{ wb(r.file_ts, r.file_url, True) }}" target="_blank" rel="noopener">{{ r.title }}</a>{% if t and t.ocr %} <span class="tag ocr">OCR</span>{% endif %}</td>{% if kind in ('faa','frameworks') %}<td>{{ r.place or '' }}</td>{% endif %}{% if kind in ('faa','mdb') %}<td>{{ r.year or '' }}</td>{% endif %}<td>{{ t.pages if t and t.pages else '' }}</td><td class="meta">{{ r.file_ts|d }}</td></tr>
+{% endfor %}</table>
+{% endblock %}

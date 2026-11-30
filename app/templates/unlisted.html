@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Unlisted files · ECD Rebuilt{% endblock %}
+{% block main %}
+<h1>Saved files not on any saved catalogue page</h1>
+<p class="lead">The Wayback Machine saved these {{ rows|length|n }} files from the ECD's document store, but none of the saved catalogue pages lists them, so we have no title or dates for them. They may have been withdrawn, replaced, or listed only on pages the Wayback Machine did not save.</p>
+{% include "_table.html" %}
+{% endblock %}

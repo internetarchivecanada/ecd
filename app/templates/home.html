@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+{% set m = meta() %}{% set tc = text_counts() %}
+<h1>Environmental Compliance Database</h1>
+<p class="lead">USAID had to check every project it funded for harm to the environment before the money went out. The Environmental Compliance Database (ECD) was where those reviews were published: Initial Environmental Examinations, Environmental Assessments, amendments, pesticide reports and more. This rebuild brings back its catalogue and every document the Wayback Machine saved.</p>
+<form class="q" action="{{ url_for('search') }}"><input type="search" name="q" placeholder="Search titles and file numbers, e.g. Kenya water, PERSUAP, cookstoves" aria-label="Search"><button class="btn">Search</button>
+<div class="toggle"><label><input type="radio" name="in" value="" checked> Titles and file numbers</label><label><input type="radio" name="in" value="text"> Inside the documents ({{ tc.text|n }} read)</label></div></form>
+<div class="stats">
+<div class="stat"><b>{{ m.records|n }}</b><span>environmental review documents in the catalogue, fiscal years {{ m.fy_min }}–{{ m.fy_max }}</span></div>
+<div class="stat"><b>{{ m.with_file|n }}</b><span>of them with a saved file you can open</span></div>
+<div class="stat"><b>{{ m.files|n }}</b><span>saved files in all, about {{ (m.bytes / 1e9)|round(1) }} GB, incl. the side collections</span></div>
+<div class="stat"><b>{{ m.bureaus }}</b><span>USAID bureaus and offices</span></div>
+</div>
+<h2>Browse by bureau</h2>
+<p class="meta">As on the original site, documents are grouped by the bureau that sent them and the U.S. government fiscal year (October to September) in which they were approved.</p>
+<ul class="cols">{% for b in bureaus().values() %}<li><a href="{{ url_for('bureau', b=b.bureau) }}">{{ b.name }}</a> <span class="meta">{{ b.n|n }} documents, {{ b.nfile|n }} files</span></li>{% endfor %}</ul>
+<h2>Browse by fiscal year</h2>
+<div class="years">{% for y in yrs %}<a href="{{ url_for('year', y=y.fy) }}">{{ y.fy }} <small>{{ y.n|n }}</small></a>{% endfor %}</div>
+<h2>Also from the ECD</h2>
+<ul>{% for k, v in KINDS.items() %}<li><a href="{{ url_for('collection', kind=k) }}">{{ v[0] }}</a> ({{ m.extras.get(k, 0)|n }} files). {{ v[1] }}</li>{% endfor %}
+<li><a href="{{ url_for('unlisted') }}">Saved files not on any saved catalogue page</a> ({{ m.unlisted|n }})</li></ul>
+{% endblock %}

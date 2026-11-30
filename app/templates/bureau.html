@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ b.name }} · ECD Rebuilt{% endblock %}
+{% block main %}
+<p class="meta"><a href="{{ url_for('home') }}">All bureaus</a></p>
+<h1>{{ b.name }}</h1>
+<p class="meta">{{ b.n|n }} documents, {{ b.nfile|n }} with a saved file. Choose a fiscal year (October to September) of approval.</p>
+<div class="years">{% for x in yrs %}<a href="{{ url_for('bureau', b=b.bureau, y=x.fy) }}" class="{{ 'on' if x.fy == y }}">{{ x.fy }} <small>{{ x.n|n }}</small></a>{% endfor %}</div>
+<h2>Fiscal year {{ y }}: {{ rows|length|n }} documents</h2>
+{% include "_table.html" %}
+<p class="meta">From the ECD's own page for this bureau and year, <a href="{{ rows[0].src }}" target="_blank" rel="noopener">saved {{ rows[0].src.split('/')[4]|d }}</a>.</p>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}{{ q }} · {% endif %}Search · ECD Rebuilt{% endblock %}
+{% block main %}
+{% set tc = text_counts() %}
+<h1>Search</h1>
+<form class="q" action="{{ url_for('search') }}">
+<input type="search" name="q" value="{{ q }}" placeholder="Words from a title or file number, or a document number" aria-label="Search">
+<select name="have" aria-label="Filter"><option value="">All documents</option><option value="file" {% if have=='file' %}selected{% endif %}>Only with a saved file</option><option value="nofile" {% if have=='nofile' %}selected{% endif %}>Only without a saved file</option></select>
+<button class="btn">Search</button>
+<div class="toggle"><label><input type="radio" name="in" value="" {% if not inside %}checked{% endif %}> Titles and file numbers</label><label><input type="radio" name="in" value="text" {% if inside %}checked{% endif %}> Inside the documents <span class="meta">({{ tc.text|n }} files read)</span></label></div>
+</form>
+{% if q %}
+<p class="meta">{{ total|n }} {{ 'file' if inside else 'document' }}{{ '' if total == 1 else 's' }} {{ 'contain' if inside else 'match' }} “{{ q }}”.{% if total > per %} Showing {{ (page-1)*per+1 }}–{{ [page*per, total]|min }}.{% endif %}{% if inside and have %} (The file filter applies only to title search.){% endif %}</p>
+<ul class="res">{% for k, r in rows %}
+{% if k == 'doc' %}{% set fid = 'doc:%d' % r.doc_id %}{% set t = ti.get(fid) %}
+<li>{% if t and t.thumb %}<a class="th" href="{{ url_for('record', doc_id=r.doc_id) }}"><img src="{{ url_for('thumb', fid=fid|replace(':','_')) }}" alt="" loading="lazy"></a>{% endif %}<div>
+<a class="t" href="{{ url_for('record', doc_id=r.doc_id) }}">{{ r.title or r.file_no or ('Document %d' % r.doc_id) }}</a>
+<div class="meta">{% if r.file_url %}<span class="tag ok">File saved</span>{% else %}<span class="tag no">No saved file</span>{% endif %}{% if t and t.ocr %}<span class="tag ocr">Text read by OCR</span>{% endif %}{{ r.file_no or '' }}{% if r.bureau %} · {{ bureaus()[r.bureau].name }}{% endif %}{% if r.approved %} · approved {{ r.approved|iso }}{% endif %}{% if t and t.pages %} · {{ t.pages }} pages{% endif %}</div>
+{% if snips.get(fid) %}<div class="snip">{{ snips[fid] }}</div>{% endif %}</div></li>
+{% else %}{% set t = ti.get(r.fid) %}
+<li>{% if t and t.thumb %}<a class="th" href="{{ wb(r.file_ts, r.file_url, True) }}"><img src="{{ url_for('thumb', fid=r.fid|replace(':','_')) }}" alt="" loading="lazy"></a>{% endif %}<div>
+<a class="t" href="{{ wb(r.file_ts, r.file_url, True) }}" target="_blank" rel="noopener">{{ r.title }}</a>
+<div class="meta"><a href="{{ url_for('collection', kind=r.kind) }}">{{ KINDS[r.kind][0] }}</a>{% if t and t.pages %} · {{ t.pages }} pages{% endif %}{% if t and t.ocr %} · <span class="tag ocr">Text read by OCR</span>{% endif %}</div>
+{% if snips.get(r.fid) %}<div class="snip">{{ snips[r.fid] }}</div>{% endif %}</div></li>
+{% endif %}{% endfor %}</ul>
+{% if total > per %}{% set extra = {'in':'text'} if inside else {} %}<div class="pager">{% if page > 1 %}<a href="{{ url_for('search', q=q, have=have, page=page-1, **extra) }}">← Previous</a>{% endif %}<span>Page {{ page }} of {{ ((total + per - 1) // per)|n }}</span>{% if page*per < total and page < 200 %}<a href="{{ url_for('search', q=q, have=have, page=page+1, **extra) }}">Next →</a>{% endif %}</div>{% endif %}
+{% else %}
+<p class="lead">Title search matches words in the file numbers and activity titles, and the start of words (“pestic” finds pesticide and pesticides). Searching inside the documents covers the text of every saved file read so far, including scanned pages read with optical character recognition (OCR). Type a document number such as <code>52332</code> to go straight to it.</p>
+<p class="meta">Common abbreviations in file numbers: IEE, Initial Environmental Examination · EA, Environmental Assessment · PEA, Programmatic Environmental Assessment · RCE, Request for Categorical Exclusion · EMMP, Environmental Mitigation and Monitoring Plan · PERSUAP, Pesticide Evaluation Report and Safer Use Action Plan · AMD, amendment.</p>
+{% endif %}
+{% endblock %}

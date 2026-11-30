@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About · ECD Rebuilt{% endblock %}
+{% block main %}
+{% set m = meta() %}{% set tc = text_counts() %}
+<div class="prose">
+<h1>About this rebuild</h1>
+<p class="lead">The Environmental Compliance Database (ECD) at ecd.usaid.gov published the environmental reviews USAID carried out before funding its projects, as U.S. federal rules require (Title 22 of the Code of Federal Regulations, Part 216). This site rebuilds its catalogue from pages the Wayback Machine saved, and opens every document from the Wayback Machine. Wayback Machine Labs at the Internet Archive built it. It is not a USAID website.</p>
+
+<h2>What happened to the original</h2>
+<p>All dates below come from Wayback Machine captures of ecd.usaid.gov:</p>
+<ul>
+<li>The last capture of the working homepage is from January 17, 2025. A notice on it said the search inside documents had been “redesigned” since November 16, 2024 and should be “restored in Q1 2025”.</li>
+<li>From January 29, 2025, the homepage forwarded to a page titled “ECD Temporarily Unavailable”, which read: “The Environmental Compliance Database (ECD) is temporarily unavailable. We hope to restore service as soon as possible.” Captures through February 21, 2025 show the same page.</li>
+<li>From April 15, 2025, the site answered “service unavailable” (HTTP 503).</li>
+<li>When we checked on November 29, 2026, the name ecd.usaid.gov no longer existed in DNS (the system that turns names into server addresses).</li>
+</ul>
+<p>We do not know who took the database offline or why, or whether its documents are available somewhere else.</p>
+
+<h2>Where this catalogue comes from</h2>
+<ul>
+<li><b>The catalogue</b> ({{ m.records|n }} documents): the ECD let visitors browse documents by bureau and fiscal year. The Wayback Machine saved {{ m.browse_pages }} of those bureau-and-year pages, all but 2 of the 314 the site listed (Europe and Eurasia 2025, Latin America and the Caribbean 2026). We used the newest saved copy of each. Each page lists the file number, activity title, activity start and end dates, and approval date of every document; that is all the detail this rebuild has. The newest saved copies are from September 2024, so documents approved after that are mostly missing.</li>
+<li><b>The files</b>: the Wayback Machine saved {{ m.with_file|n }} of the catalogued documents' files, plus {{ m.unlisted|n }} files no saved catalogue page lists, and {{ (m.extras.values()|sum)|n }} files from the side collections (FAA analyses, country frameworks, and the Multilateral Development Bank Team's reports). Each file opens from the copy the Wayback Machine saved before the site went offline.</li>
+<li><b>Searching inside the documents</b>: we copied each saved file and read its text ({{ tc.text|n }} files so far). For scanned files with little or no text layer we read the page images with optical character recognition (OCR, using the free program Tesseract, English only, up to 200 pages a file); {{ tc.ocr|n }} files were read this way. OCR text can contain misread words.</li>
+</ul>
+
+<h2>What is missing</h2>
+<ul>
+<li>{{ (m.records - m.with_file)|n }} catalogued documents have no saved file. The ECD opened documents through a form, and the Wayback Machine's crawlers do not usually submit forms, so most files were saved only when someone linked to them directly.</li>
+<li>The ECD's search pages, country filter, document summary pages and reports could not be rebuilt: they were made on request and were not saved in a form we can read.</li>
+<li>The names of the MDB Team's field review projects were listed on a page whose saved copies do not include them.</li>
+</ul>
+
+<h2>The graphics</h2>
+<figure class="orig"><img src="{{ url_for('static', filename='orig/ecd_title.png') }}" alt="Environmental Compliance Database banner" width="656" height="113"><figcaption>{{ ORIG.banner[0] }} · <a href="{{ ORIG.banner[1] }}" target="_blank" rel="noopener">source</a></figcaption></figure>
+<p>The banner, colours and tabs on this site follow the ECD's own, copied from its saved banner image and stylesheet. The original banner carried USAID's logo, which we leave out because this is not a USAID website.</p>
+
+<h2>Reusing this</h2>
+<p>The documents are U.S. government publications. Every document and catalogue entry links to the Wayback Machine copy it comes from, so each one can be checked at its source.</p>
+</div>
+{% endblock %}

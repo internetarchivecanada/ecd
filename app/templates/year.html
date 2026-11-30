@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Fiscal year {{ y }} · ECD Rebuilt{% endblock %}
+{% block main %}
+<p class="meta"><a href="{{ url_for('home') }}">All years</a></p>
+<h1>Fiscal year {{ y }}</h1>
+<p class="meta">{{ rows|length|n }} documents approved between October {{ y - 1 }} and September {{ y }}, from all bureaus.</p>
+{% include "_table.html" %}
+{% endblock %}

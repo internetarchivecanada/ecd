@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ r.file_no or ('Document %d' % r.doc_id) }} · ECD Rebuilt{% endblock %}
+{% block main %}
+{% set fid = 'doc:%d' % r.doc_id %}
+<p class="meta">{% if r.bureau %}<a href="{{ url_for('bureau', b=r.bureau, y=r.fy) }}">{{ bureaus()[r.bureau].name }}, fiscal year {{ r.fy }}</a>{% else %}<a href="{{ url_for('unlisted') }}">Unlisted files</a>{% endif %}</p>
+<h1>{{ r.title or r.file_no or ('Document %d' % r.doc_id) }}</h1>
+<div class="doc">
+{% if t and t.thumb %}<div class="pv"><a href="{{ wb(r.file_ts, r.file_url, True) }}" target="_blank" rel="noopener"><img src="{{ url_for('thumb', fid=fid|replace(':','_')) }}" alt="First page"></a></div>{% endif %}
+<div style="flex:1 1 380px">
+{% if r.file_url %}<p><a class="btn" href="{{ wb(r.file_ts, r.file_url, True) }}" target="_blank" rel="noopener">Open the {{ r.file_ext|upper }}</a> <a class="btn alt" href="{{ wb(r.file_ts, r.file_url) }}" target="_blank" rel="noopener">See it in the Wayback Machine</a></p>
+<p class="meta">Saved by the Wayback Machine {{ r.file_ts|d }}{% if r.file_len %} · {{ r.file_len|mb }}{% endif %}{% if t and t.pages %} · {{ t.pages }} pages{% endif %}{% if t and t.ocr %} · text read by OCR for search{% endif %}</p>
+{% else %}<p><span class="tag no">No saved file</span> The Wayback Machine did not save this document's file. The catalogue entry below is all that survives in its captures.</p>{% endif %}
+<dl class="kv">
+<dt>File number</dt><dd>{{ r.file_no or '—' }}</dd>
+<dt>Activity title</dt><dd>{{ r.title or '—' }}</dd>
+<dt>Activity start</dt><dd>{{ r.act_start|iso or '—' }}</dd>
+<dt>Activity end</dt><dd>{{ r.act_end|iso or '—' }}</dd>
+<dt>Approval date</dt><dd>{{ r.approved|iso or '—' }}</dd>
+<dt>Bureau</dt><dd>{{ bureaus()[r.bureau].name if r.bureau else '—' }}</dd>
+<dt>Fiscal year</dt><dd>{{ r.fy or '—' }}</dd>
+<dt>ECD document number</dt><dd>{{ r.doc_id }}</dd>
+<dt>Details from</dt><dd>{% if r.src %}<a href="{{ r.src }}" target="_blank" rel="noopener">the ECD's browse page, saved {{ r.src.split('/')[4]|d }}</a>{% else %}No saved catalogue page lists this file.{% endif %}</dd>
+</dl></div></div>
+{% endblock %}
