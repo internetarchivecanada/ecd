@@ -168,7 +168,7 @@ def search():
     have = have if have in FILTERS else ""
     inside = request.args.get("in") == "text"
     page = max(1, min(200, int(request.args.get("page", 1) or 1)))
-    rows, total, snips, extras = [], 0, {}, {}
+    rows, total, snips, extras, failed = [], 0, {}, {}, False
     if q and inside:
         fq = fts_query(q)
         try:
@@ -178,7 +178,8 @@ def search():
                                  "order by rank limit ? offset ?", (fq, PER, (page - 1) * PER)).fetchall()
             total = tdb().execute("select count(*) from body where body match ?", (fq,)).fetchone()[0]
         except sqlite3.OperationalError:
-            hits = []
+            # The text index could not be read. Say so: "0 files" would claim there is nothing to find.
+            hits, failed = [], True
         docs = [int(h["fid"][4:]) for h in hits if h["fid"].startswith("doc:")]
         byd = {r["doc_id"]: r for r in db().execute(f"select * from records where doc_id in ({','.join('?' * len(docs))})", docs)} if docs else {}
         xs = [h["fid"] for h in hits if not h["fid"].startswith("doc:")]
@@ -204,10 +205,10 @@ def search():
                     f"select r.* from fts join records r on r.doc_id=fts.rowid where fts match ? {FILTERS[have]} "
                     f"order by bm25(fts, 5.0, 3.0), r.approved desc limit ? offset ?", (fq, PER, (page - 1) * PER))]
             except sqlite3.OperationalError:
-                rows, total = [], 0
+                rows, total, failed = [], 0, True
     fids = [("doc:%d" % r["doc_id"]) if k == "doc" else r["fid"] for k, r in rows]
     return render_template("search.html", q=q, have=have, inside=inside, rows=rows, total=total, page=page, per=PER,
-                           snips=snips, ti=textinfo(fids))
+                           snips=snips, failed=failed, ti=textinfo(fids)), (503 if failed else 200)
 
 
 @app.route("/bureau/<int:b>")
@@ -288,7 +289,7 @@ def search_json():
             rows = db().execute("select r.* from fts join records r on r.doc_id=fts.rowid where fts match ? "
                                 "order by bm25(fts, 5.0, 3.0), r.approved desc limit 5", (fq,)).fetchall()
         except sqlite3.OperationalError:
-            rows, total = [], 0
+            return jsonify(error="search could not be run"), 503
     res = [dict(title=r["title"] or r["file_no"] or "(no title recorded)", url=url_for("record", doc_id=r["doc_id"]),
                 note=" · ".join(x for x in ("Approved " + fmt_iso(r["approved"]) if r["approved"] else "",
                                             "File saved" if r["file_url"] else "No saved file") if x))

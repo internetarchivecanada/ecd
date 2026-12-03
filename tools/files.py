@@ -136,6 +136,24 @@ def tconn():
     return c
 
 
+def settle(path, wait=20):
+    """Leave a database as an ordinary file once this job has finished with it.
+
+    The site opens these files read-only, as another user. A file left in write-ahead-log mode cannot be opened that
+    way after the job has gone, because the -shm file it needs goes with the job, and the site then finds nothing.
+    If another program still has the file open, the mode stays as it is and so do its -wal and -shm files, which
+    works too."""
+    if not os.path.exists(path):
+        return
+    try:
+        c = sqlite3.connect(path, timeout=wait)
+        mode = c.execute("pragma journal_mode=delete").fetchone()[0]
+        c.close()
+    except sqlite3.Error as e:
+        mode = "unchanged (%s)" % e
+    print(time.strftime("%F %T"), os.path.basename(path), "journal mode:", mode, flush=True)
+
+
 def run():
     os.makedirs(os.path.join(DATA, "tmp"), exist_ok=True)
     for d in glob.glob(os.path.join(DATA, "tmp", "ecd-ocr-*")):
@@ -165,7 +183,9 @@ def run():
             c.commit()
             if n % 100 == 0:
                 log("read", n)
+    c.close()
     status()
+    settle(TEXTDB)
 
 
 def status():
@@ -173,6 +193,7 @@ def status():
     print("copy:", dict(c.execute("select result, count(*) from fetch group by 1").fetchall()))
     print("read: files %s, with text %s, OCR %s, thumbs %s, errors %s" %
           c.execute("select count(*), sum(chars>0), sum(ocr), sum(thumb), sum(err is not null) from doc").fetchone())
+    c.close()
 
 
 if __name__ == "__main__":

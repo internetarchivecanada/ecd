@@ -9,7 +9,8 @@
 <button class="btn">Search</button>
 <div class="toggle"><label><input type="radio" name="in" value="" {% if not inside %}checked{% endif %}> Titles and file numbers</label><label><input type="radio" name="in" value="text" {% if inside %}checked{% endif %}> Inside the documents <span class="meta">({{ tc.text|n }} files read)</span></label></div>
 </form>
-{% if q %}
+{% if failed %}<p role="alert"><strong>Search could not be run just now. Please try again in a few minutes.</strong></p>
+{% elif q %}
 <p class="meta">{{ total|n }} {{ 'file' if inside else 'document' }}{{ '' if total == 1 else 's' }} {{ 'contain' if inside else 'match' }} “{{ q }}”.{% if total > per %} Showing {{ (page-1)*per+1 }}–{{ [page*per, total]|min }}.{% endif %}{% if inside and have %} (The file filter applies only to title search.){% endif %}</p>
 <ul class="res">{% for k, r in rows %}
 {% if k == 'doc' %}{% set fid = 'doc:%d' % r.doc_id %}{% set t = ti.get(fid) %}
