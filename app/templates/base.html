@@ -65,7 +65,8 @@ figure.orig figcaption{font-size:12px;color:var(--mut)}
 footer{border-top:5px solid var(--navy);padding:14px 0 30px;font-size:13px;color:var(--mut)}
 @media (max-width:640px){header .banner img.lotus{display:none}dl.kv{grid-template-columns:1fr}dl.kv dt{margin-top:6px}
  table.list .hide-s{display:none}}
-</style></head><body>
+</style>{{ rebuilt_css }}</head><body>
+{{ rebuilt_strip }}
 <div class="notice">A rebuild of USAID's Environmental Compliance Database from <a href="https://web.archive.org/web/2025/https://ecd.usaid.gov/">Wayback Machine captures</a>, by Wayback Machine Labs at the Internet Archive. Not a USAID website.</div>
 <header><div class="wrap">
 <div class="banner"><a class="title" href="{{ url_for('home') }}"><img class="title" src="{{ url_for('static', filename='orig/ecd_title.png') }}" alt="Environmental Compliance Database" width="460" height="105"></a>

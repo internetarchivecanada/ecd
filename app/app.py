@@ -2,7 +2,8 @@
 Flask + SQLite (FTS5). Served under a path prefix (X-Forwarded-Prefix)."""
 import json, os, re, sqlite3, threading
 from markupsafe import Markup, escape
-from flask import Flask, render_template, request, abort, redirect, url_for, send_file
+from flask import Flask, render_template, request, abort, redirect, url_for, send_file, jsonify
+import rebuilt_strip  # the shared "USAID, Rebuilt" bar; owned by the usaid-rebuilt repo, do not edit the copy here
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DB = os.environ.get("ECD_DB", os.path.join(ROOT, "ecd.db"))
@@ -10,6 +11,7 @@ DATA = os.environ.get("ECD_DATA", "/Volumes/8tb-ext/data/ecd")
 TEXTDB = os.path.join(DATA, "text.db")
 PER = 50
 app = Flask(__name__)
+app.jinja_env.globals.update(rebuilt_css=Markup(rebuilt_strip.css_tag()), rebuilt_strip=Markup(rebuilt_strip.html("ecd")))
 
 
 class Prefix:
@@ -263,6 +265,35 @@ def thumb(fid):
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
+# ------------------------------------------------------------------ search across all USAID rebuilds
+def found(q, total, results, more, capped=False):
+    """What the search across all rebuilds (/usaid-rebuilt/search/) asks each one for: how many matches (capped: the
+    count stopped there, the real number is higher) and the first few."""
+    r = jsonify(q=q, total=total, capped=capped, more=more, results=results)
+    r.headers["Cache-Control"] = "public, max-age=600"
+    r.headers["X-Robots-Tag"] = "noindex"
+    return r
+
+
+@app.route("/search.json")
+def search_json():
+    q = (request.args.get("q") or "").strip()[:200]
+    fq = fts_query(q)
+    rows, total = [], 0
+    if fq:
+        try:
+            total = db().execute("select count(*) from fts where fts match ?", (fq,)).fetchone()[0]
+            rows = db().execute("select r.* from fts join records r on r.doc_id=fts.rowid where fts match ? "
+                                "order by bm25(fts, 5.0, 3.0), r.approved desc limit 5", (fq,)).fetchall()
+        except sqlite3.OperationalError:
+            rows, total = [], 0
+    res = [dict(title=r["title"] or r["file_no"] or "(no title recorded)", url=url_for("record", doc_id=r["doc_id"]),
+                note=" · ".join(x for x in ("Approved " + fmt_iso(r["approved"]) if r["approved"] else "",
+                                            "File saved" if r["file_url"] else "No saved file") if x))
+           for r in rows]
+    return found(q, total, res, url_for("search", q=q))
 
 
 @app.errorhandler(404)
